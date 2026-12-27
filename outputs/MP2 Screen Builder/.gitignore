@@ -1,0 +1,10 @@
+# Node
+*.log
+*.log.*
+node_modules
+
+out/
+dist/
+
+# The active plugin is plain JavaScript. Keep the old TypeScript template local.
+*.backup.ts

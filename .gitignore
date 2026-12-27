@@ -1,0 +1,25 @@
+# macOS and editor files
+.DS_Store
+.idea/
+.vscode/
+*.log
+
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+
+# Dependencies and generated builds
+node_modules/
+dist/
+out/
+*.tsbuildinfo
+*.backup.ts
+
+# Keep the active Figma plugin and SVG references, exclude duplicate bundles.
+outputs/*
+!outputs/MP2 Screen Builder/
+!outputs/figma-mockups/
+
+# Local experiments and temporary files
+work/
