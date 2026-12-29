@@ -1,5 +1,7 @@
 # MP2 Planner project work history
 
+For Jamie’s reported work, questions, and directions, see the separate [user activity log](user-activity-log.md).
+
 This is a chronological record of the work and decisions in the conversation. The conversation does not provide reliable boundaries or dates for every separate work session, so entries are grouped by the phases in which the project changed. Earlier sections describe the state at the time; see Current project state for the latest workflow.
 
 ## 1. Calculator foundation
@@ -105,3 +107,11 @@ This is a chronological record of the work and decisions in the conversation. Th
 - Created the private [mp2-planner repository](https://github.com/jamieeow/mp2-planner) for work on Mac and PC.
 - Track the app, documentation, tests, active Figma plugin, and SVG references. Ignore duplicate downloads, local experiments, dependencies, and backups.
 - Use Git to pull before editing and commit and push changes when finished. Figma edits remain in the Figma file and must be applied to the web app separately.
+
+## 13. Local folder and session handoff
+
+- Confirmed that the original Codex folder and the GitHub Desktop clone were at the same commit. The original had additional uncommitted documentation changes.
+- Recommended keeping the original folder as the working copy because it includes the current changes and Figma plugin files. GitHub Desktop can add that existing repository from any location and is optional.
+- The user activity log now separately records user-reported actions, questions, and decisions. The project history continues to record implementation and lessons.
+- Netlify’s manual deployment workflow remains available. Automatic deployment requires connecting the existing Netlify site to GitHub.
+- The user paused coding to work on Figma mockups. Apply any future design changes to the app when work resumes.

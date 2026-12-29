@@ -1,6 +1,970 @@
-<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MP2 Planner</title><style>body{font:15px system-ui;margin:0;background:#f3f7f2;color:#18382f}header{padding:22px;background:#153b31;color:white}main{max-width:1100px;margin:30px auto;padding:0 20px}.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0}.tabs button,.seg button{padding:12px;border:0;background:#e5eee6;color:#496158;cursor:pointer;border-radius:8px}.tabs button.active{background:#176b52;color:#fff;font-weight:700;box-shadow:0 2px 5px #123a2b33}.seg button.active{background:#176b52;color:#fff;font-weight:700}.layout{display:grid;grid-template-columns:280px minmax(0,1fr);gap:18px}.panel,.card{background:white;border:1px solid #e0e9e1;border-radius:14px;padding:18px;margin-bottom:14px}.field{margin:15px 0}.field label{display:block;font-weight:600;margin-bottom:6px}.field input,.field select{width:100%;padding:9px;border:1px solid #ccd9cf;border-radius:7px;box-sizing:border-box}.field input[type=range]{padding:0}#summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.metric{background:white;border-radius:12px;padding:15px}.metric strong{display:block;font-size:21px}.primary{background:#176b52;color:white}.hidden{display:none}table{width:100%;border-collapse:collapse}td,th{padding:10px;border-bottom:1px solid #eee;text-align:right}td:first-child,th:first-child{text-align:left}details{padding:12px;border-bottom:1px solid #eee}canvas{width:100%;height:220px}small,.muted{color:#71837d}.helper{display:block;line-height:1.4;margin:0 0 7px}.summaryContext{grid-column:1/-1;margin:0 0 2px;padding:11px 13px;border-radius:9px;background:#eaf3eb;color:#496158;line-height:1.45}.metricHelp{display:block;margin-top:6px;line-height:1.35;font-size:12px}.primary .metricHelp{color:#d8ece3}.guideGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.guideGrid .card{margin:0}.guideGrid h3{margin-top:0}.guideCallout{background:#eaf3eb;border-left:4px solid #176b52;padding:12px 14px;border-radius:8px;line-height:1.5}.guideExample{border:1px solid #dce7de;border-radius:10px;padding:13px;margin:10px 0}.guideExample p:last-child{margin-bottom:0}.guideList{padding-left:20px;line-height:1.55}.guideGrid p,.guideGrid li{line-height:1.5}@media(max-width:750px){.layout{grid-template-columns:minmax(0,1fr)}#summary{grid-template-columns:repeat(2,minmax(0,1fr))}.guideGrid{grid-template-columns:1fr}}.planCard{display:flex;align-items:flex-start;gap:8px;width:100%;text-align:left;border:1px solid #dce7de;padding:12px;border-radius:10px;margin:8px 0;cursor:pointer}.planCard.selected{background:#eaf4ec;border-color:#176b52;color:#18382f}.planSelect{flex:1;text-align:left;border:0;background:transparent;color:inherit;padding:0;cursor:pointer}.deletePlan{border:1px solid #e5caca;border-radius:6px;background:white;color:#a34747;padding:5px 8px;cursor:pointer}.saveRow{display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding:11px 14px;margin-bottom:12px}.saveRow.card{margin:10px 0 14px}.saveRow button{padding:9px 14px;border:0;border-radius:8px;background:#176b52;color:#fff;font:inherit;font-weight:650;cursor:pointer}.saveRow button:hover{background:#125941}.saveRow small{line-height:1.4}.note{background:#e9f1e7;padding:15px;border-radius:10px;margin-top:15px;font-size:13px}@media(max-width:750px){.layout{grid-template-columns:minmax(0,1fr)}#summary{grid-template-columns:repeat(2,minmax(0,1fr))}}.layout>*{min-width:0}.metric{min-width:0;overflow-wrap:anywhere}.planCard{box-sizing:border-box}.planSelect{min-width:0;overflow-wrap:anywhere}</style></head><body><header><b>MP2 • Planner</b></header><main><h1>Your savings, mapped out.</h1><p class="muted">Explore savings estimates and when your accounts may mature.</p><div class="tabs"><button class="active" data-mode="single">Single account</button><button data-mode="ladder">Ladder</button><button id="compareTab">Compare plans</button><button id="guideTab">Guide & FAQ</button></div><div id="comparePage" class="layout hidden"><aside class="panel"><h3>Saved plans</h3><p class="muted">Select plans to compare.</p><div id="compareCards"></div></aside><section id="compareResults"></section></div><section id="guidePage" class="hidden"><div class="card"><h2>Guide &amp; FAQ</h2><p class="muted">This is a learning tool for trying different MP2 deposit, contribution, rate, and time assumptions. It estimates possible balances and account maturity dates so you can understand the tradeoffs and compare plans.</p><div class="guideCallout"><b>Estimates only.</b> This planner uses a constant assumed dividend rate and a simplified monthly-balance model. Actual Pag-IBIG dividend rates, posting dates, and credited amounts may differ.</div></div><div class="guideGrid"><section class="card"><h3>Why plan your savings?</h3><p>Saving means setting money aside for future use. Investing means putting money into a product in hopes of earning more, with uncertainty and rules about access. People save or invest to prepare for goals, future expenses, and longer-term needs; products differ in how they may earn returns and when money is available.</p><p>This planner helps you explore assumptions and compare possible MP2 plans. It does not open an account or tell you which option is right for you.</p></section><section class="card"><h3>What is compounding?</h3><p>When earnings stay in an account, later earnings may be based on both your contributions and earlier credited earnings. This is called compounding.</p><p>This calculator assumes dividends stay in each account and compound at each account-year end. It does not model MP2's annual cash payout option.</p></section><section class="card"><h3>What is MP2? How is it different from a HYSA?</h3><p>Modified Pag-IBIG II (MP2) is Pag-IBIG Fund's voluntary savings program. Each account has a five-year maturity, and its dividend rate is declared rather than fixed in advance. <a href="https://pagibigfund.gov.ph/about_news.html" target="_blank" rel="noopener">See Pag-IBIG Fund's MP2 information</a>.</p><p>A high-yield savings account (HYSA) is a general name for a bank savings account offering a comparatively higher interest rate. Rates, access, and conditions vary by bank. It is an example of a different kind of place to save, not one specific Philippine product.</p></section><section class="card"><h3>How to use the calculators</h3><ol class="guideList"><li>Choose <b>Single account</b> to estimate one account, or <b>New account frequency</b> to estimate accounts opened over time.</li><li>Set the initial deposit, monthly contribution, assumed annual dividend rate, start date, and projection period.</li><li>Read the summary, chart, and schedule together. The results are estimates under the assumptions shown.</li></ol></section><section class="card" id="ladder-explanation"><h3>What is a ladder?</h3><p>A ladder means opening separate five-year accounts at different times. People use this approach to spread expected maturity dates over time, instead of having every account mature together. Each account still has its own five-year term.</p><div class="guideExample"><b>Example:</b> open one account now and another every year. If your monthly contribution is ₱6,000, it goes to one active account at first (₱6,000). When a second account opens, the same ₱6,000 is split (₱3,000 each). With three active accounts, it is ₱2,000 each. The monthly total is never multiplied.</div><p class="muted">Each account is estimated to mature five years after it opens. Later accounts may mature after the selected account-opening period.</p><p>A new account starts without another initial deposit. From the first scheduled monthly contribution on or after it opens, it shares the same total with the other open accounts that have not matured.</p></section><section class="card"><h3>One account or new accounts over time?</h3><p><b>Single account</b> follows one account for five years. Monthly contributions go into that account.</p><p><b>New account frequency</b> opens separate five-year accounts over time. This is often called a ladder. The monthly contribution is split across accounts that are open and have not matured.</p></section><section class="card"><h3>How the estimate is calculated</h3><p>For each account, the app adds the month's contribution to its balance, then estimates that month's dividend as:</p><div class="guideExample"><b>Monthly dividend estimate</b><br>Balance after contribution × annual rate ÷ 12</div><p>It adds the 12 monthly estimates and credits them at the account-year end. Credited dividends are included in later years' estimates.</p><p><b>Total contributions</b> = initial deposit + monthly contributions.</p><p><b>Estimated dividends</b> = projected value − total contributions.</p><p><b>Projected value</b> = total contributions + estimated dividends.</p><p class="muted">Monthly contributions are scheduled on monthly dates after the start date; the Ladder end month includes contributions scheduled in that month. Each account matures five years after it opens.</p></section><section class="card"><h3>Worked examples</h3><div class="guideExample"><b>Single account · 5 years</b><br>₱50,000 initial + ₱5,000 monthly · 7.12% assumed rate<br><b>₱345,000</b> total contributions + <b>₱77,680</b> estimated dividends = <b>₱422,680</b> projected value.</div><div class="guideExample"><b>Ladder · 5 years · new account every 12 months</b><br>₱50,000 initial + ₱5,000 monthly · 7.12% assumed rate<br>Five accounts open. The initial deposit goes to account #1. When two accounts are active, the ₱5,000 monthly total is split into ₱2,500 each.<br><b>₱345,000</b> total contributions + <b>₱102,620</b> estimated dividends = <b>₱447,620</b> total estimated maturity values.</div></section><section class="card"><h3>How the ladder works</h3><ul class="guideList"><li>The first account opens on your start date. New accounts open at the selected frequency while their opening date is within the projection period.</li><li>Your initial deposit funds account #1 only. It is not repeated for later accounts.</li><li>A new account starts without another initial deposit. From the first scheduled monthly contribution on or after it opens, it shares the same total with all other open accounts that have not matured.</li><li>Each month's selected contribution is split evenly among accounts that are already open and not yet matured. The total across accounts stays equal to your monthly contribution.</li><li>Each account has a five-year term. Its estimated maturity date is five years after it opens.</li><li>The Ladder end month is the last month for account openings and monthly contributions. If it falls between openings, no extra account opens. Each account still matures five years after its own opening date.</li></ul></section><section class="card"><h3>When is ladder money available?</h3><p>Each account has its own maturity date. Account #1 matures five years after the start date; later accounts mature five years after their own opening dates.</p><p>The ladder's projected value adds the estimated maturity values of accounts opened during your selected projection period. Some of those accounts may mature <b>after</b> that projection period, so the summary is not necessarily the amount available at the period's end.</p><p>The planner does not determine withdrawal eligibility or model account withdrawals. Check Pag-IBIG's current rules for actual account maturity and access.</p></section><section class="card"><h3>Frequently asked questions</h3><details><summary>Where does the ladder's initial deposit go?</summary><p>It goes to MP2 account #1 only. Later accounts start with no separate initial deposit.</p></details><details><summary>Does my monthly contribution go into every active account in full?</summary><p>No. It is split evenly across all open, unmatured accounts. For example, ₱5,000 across two active accounts means ₱2,500 to each.</p></details><details><summary>What does the assumed dividend rate mean?</summary><p>It is a fixed what-if rate for the estimate, not a forecast or a guaranteed Pag-IBIG rate. Change it to compare scenarios.</p></details><details><summary>Why can an account mature after my projection period?</summary><p>The projection period controls which accounts are opened. Each ladder account still has its own five-year term, so a later account can mature after the selected period ends.</p></details><details><summary>Does the result match Pag-IBIG's official computation?</summary><p>No. It uses a simplified monthly-balance approximation with annual dividend crediting. It does not model official daily balances, posting delays, rate changes, withdrawals, or other account-specific events.</p></details></section></div></section><div id="calculator" class="layout"><aside class="panel"><h3>Assumptions</h3><p id="modeDescription" class="muted">A single MP2 account matures after five years. You can add monthly contributions if you wish.</p><div class="field"><label for="initial">Initial deposit</label><small id="initialHelp" class="helper">The amount first placed in this account.</small><input id="initial" type="number" value="50000" min="500" max="200000"><input id="ir" type="range" aria-label="Initial deposit slider" min="5000" max="200000" step="5000" value="50000"></div><div class="field"><label for="monthly">Monthly contribution (optional)</label><small id="monthlyHelp" class="helper">Monthly deposits go into the same account.</small><input id="monthly" type="number" value="0" placeholder="0" min="0" max="30000"><input id="mr" type="range" aria-label="Monthly contribution slider" min="0" max="30000" step="500" value="0"></div><div class="field"><label for="rate">Assumed annual dividend rate (%)</label><small class="helper">Default 7.12% is Pag-IBIG’s declared MP2 rate for 2025. Future rates can change, so this remains a fixed what-if assumption. <a href="https://pagibigfund.gov.ph/about_news.html" target="_blank" rel="noopener">Pag-IBIG announcement</a>.</small><input id="rate" type="number" value="7.12" min="3" max="10" step=".25"><input id="rr" type="range" aria-label="Assumed annual dividend rate slider" min="3" max="10" step=".25" value="7.12"></div><div class="field hidden" id="periodBox"><label for="endMonth">Ladder end month</label><small class="helper">Include openings and scheduled contributions through this month. Each account matures five years after it opens. The maximum window is 50 years.</small><input id="endMonth" type="month"><small id="endMonthHelp" class="helper"></small></div><div id="freqbox" class="field hidden"><label for="freq">New account frequency</label><small class="helper">How often another five-year account opens. Contributions are split across all open accounts that have not matured.</small><select id="freq"><option value="6">Every 6 months</option><option value="12" selected>Every 1 year (12 months)</option><option value="18">Every 1.5 years (18 months)</option><option value="24">Every 2 years (24 months)</option><option value="30">Every 2.5 years (30 months)</option><option value="36">Every 3 years (36 months)</option><option value="42">Every 3.5 years (42 months)</option><option value="48">Every 4 years (48 months)</option><option value="54">Every 4.5 years (54 months)</option><option value="60">Every 5 years (60 months)</option></select></div><div class="field"><label for="start">Start date</label><small class="helper">When the first account opens. Used to show account periods and maturity dates.</small><input id="start" type="date"></div></aside><div><div id="summary"></div><div class="saveRow card"><button id="saveScenario" type="button" title="Save these assumptions so you can open them in Compare plans">Save plan</button><small>Save this setup, then open Compare plans to view it beside your other plans.</small></div><div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><b>Projected balance</b><div style="display:flex;gap:16px;font-size:13px;color:#52675d"><span><i style="display:inline-block;width:11px;height:11px;background:#b6d955;border-radius:2px;margin-right:6px"></i>Total contributions</span><span><i style="display:inline-block;width:11px;height:11px;background:#176b52;border-radius:2px;margin-right:6px"></i>Estimated dividends</span></div></div><p id="chartContext" class="muted"></p><div id="chartWrap" style="position:relative"><canvas id="chart"></canvas><div id="chartTip" style="display:none;position:absolute;z-index:2;background:#153b31;color:#fff;padding:9px 12px;border-radius:8px;font-size:12px;pointer-events:none;box-shadow:0 4px 14px #123a2b33"></div></div></div><div class="card" id="schedules"></div></div></div><div class="note">Monthly average balance approximation; contributions on each monthly anniversary. Dividends are credited and compounded annually at each account anniversary. Rate remains a hypothetical constant. This is not Pag-IBIG’s official computation; actual rates and crediting may differ. MP2 dividends are tax-free; no bank withholding is applied.</div></main><script>
-const $=x=>document.getElementById(x);let mode='single',endMonthEdited=false;const intervalLabel=n=>{n=Math.max(6,Math.min(60,Math.round((+n||12)/6)*6));let y=n/12;return n<12?`Every ${n} months`:`Every ${Number.isInteger(y)?y:y.toFixed(1)} ${y===1?'year':'years'} (${n} months)`};const now=new Date();$('start').value=now.toISOString().slice(0,10);const fmt=d=>d.toLocaleDateString('en-PH',{day:'numeric',month:'short',year:'numeric'}),cash=n=>'₱'+Math.round(n).toLocaleString('en-PH'),date=()=>{let [y,m,d]=$('start').value.split('-').map(Number);return new Date(y,m-1,d)},addm=(d,n)=>{let x=new Date(d);x.setDate(1);x.setMonth(x.getMonth()+n);x.setDate(Math.min(d.getDate(),new Date(x.getFullYear(),x.getMonth()+1,0).getDate()));return x},day=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n),ann=(d,n)=>addm(d,n*12);const monthKey=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`,monthIndex=v=>{let [y,m]=v.split('-').map(Number);return y*12+m-1},parseDay=v=>{let [y,m,d]=v.split('-').map(Number);return new Date(y,m-1,d)},monthDate=v=>parseDay(v+'-01'),monthLabel=d=>d.toLocaleDateString('en-PH',{month:'long',year:'numeric'}),defaultEnd=d=>monthKey(addm(d,59)),savedEnd=d=>d.endMonth||defaultEndForYears(d.start,d.years),defaultEndForYears=(start,y)=>monthKey(addm(parseDay(start),(Number(y)||5)*12-1));$('endMonth').value=defaultEnd(date());
-function account(open,initial,monthly,term,contributionStart=null,plan=null,planOffset=0){let bal=initial,principal=initial,periods=[];for(let y=0;y<term;y++){let start=ann(open,y),end=day(ann(open,y+1),-1),con=0,div=0,opening=bal;for(let m=0;m<12;m++){let dep=addm(open,y*12+m),amount=plan? (plan.get(planOffset+y*12+m)||0):((dep>open&&(!contributionStart||dep>=contributionStart))?monthly:0);if(amount){bal+=amount;principal+=amount;con+=amount}div+=bal*(+$('rate').value/100)/12}bal+=div;periods.push({start,end,opening,con,div,bal,principal})}return{open,maturity:ann(open,5),principal,bal,div:bal-principal,periods}}
-function go(){$('modeDescription').innerHTML=mode==='single'?'A single MP2 account matures after five years. You can add monthly contributions if you wish.':'Open separate five-year accounts over time; the same monthly contribution is split across accounts that are active. <a id="learnLadderLink" href="#ladder-explanation">Learn more about ladder</a>.';$('initialHelp').textContent=mode==='single'?'The amount first placed in this account.':'The initial deposit funds account #1 only; later accounts do not get another initial deposit.';$('monthlyHelp').textContent=mode==='single'?'Optional. Leave blank or enter 0 if you plan to make no monthly deposits.':'Optional. This total is split evenly across open accounts that have not matured. Leave blank for no monthly deposits.';$('periodBox').classList.toggle('hidden',mode==='single');const base=date(),rawInitial=$('initial').value===''?NaN:Number($('initial').value),rawMonthly=$('monthly').value===''?0:Number($('monthly').value),rawRate=$('rate').value===''?NaN:Number($('rate').value),startMonth=monthKey(base),chosenEnd=$('endMonth').value;let months=mode==='single'?60:monthIndex(chosenEnd)-monthIndex(startMonth)+1;if(mode==='ladder'&&!Number.isNaN(base.getTime())){$('endMonth').min=startMonth;$('endMonth').max=monthKey(addm(base,599));}let validEnd=mode==='single'||(/^\d{4}-(0[1-9]|1[0-2])$/.test(chosenEnd)&&Number.isFinite(months)&&months>=1&&months<=600);$('endMonthHelp').textContent='';if(!validEnd||!Number.isFinite(rawInitial)||rawInitial<500||!Number.isFinite(rawMonthly)||rawMonthly<0||rawMonthly>30000||!Number.isFinite(rawRate)||rawRate<3||rawRate>10||Number.isNaN(base.getTime())){$('summary').innerHTML='<div class="metric primary" style="grid-column:1/-1"><strong>Check your assumptions</strong><small>'+(!validEnd?'Choose an end month from the start month through the next 50 years.':'Initial deposit must be at least ₱500. Monthly contribution must be ₱0–₱30,000, and rate must be 3%–10%.')+'</small></div>'; $('schedules').innerHTML='<p class="muted">Correct the highlighted assumption to see a projection.</p>';draw([],5,base);return}const init=rawInitial,mon=rawMonthly;let accts=[],end=mode==='single'?ann(base,5):addm(monthDate(chosenEnd),1);if(mode==='single')accts=[account(base,init,mon,5)];else{let interval=+$('freq').value,opens=[];for(let i=0;;i++){let o=addm(base,i*interval);if(o>=end)break;opens.push(o)}let depositDates=Array.from({length:months},(_,m)=>({date:addm(base,m+1),month:m+1})).filter(x=>x.date<end);let plans=opens.map(()=>new Map());for(const d of depositDates){let active=opens.map((o,i)=>({o,i})).filter(x=>x.o<=d.date&&ann(x.o,5)>d.date);if(active.length)for(const x of active)plans[x.i].set(d.month,mon/active.length)}accts=opens.map((o,i)=>account(o,i===0?init:0,0,5,o,plans[i],i*interval))}if(mode==='ladder'){let last=accts.at(-1);$('endMonthHelp').textContent=`Last account opens ${fmt(last.open)} and matures ${fmt(last.maturity)}. Accounts mature on their own dates.`;}let periods=accts.flatMap((a,i)=>a.periods.map(p=>({...p,account:i+1}))),principal=accts.reduce((s,a)=>s+a.principal,0),div=accts.reduce((s,a)=>s+a.div,0),value=principal+div;let matured=accts.filter(a=>a.maturity<=end);$('chartContext').textContent=mode==='single'?'Each bar shows the estimated account balance at the end of that account year.':'The ladder chart groups accounts by years since each one opened; it is not a calendar-date total for the full ladder.';let metrics=[['Projected value',cash(value),mode==='single'?'Estimated balance at the end of the selected period.':'Sum of account maturity values; some may mature later.'],['Total contributions',cash(principal),'Initial deposit plus scheduled monthly contributions.'],['Est. dividends',cash(div),'Estimated dividends under the fixed rate assumption.'],['MP2 accounts',accts.length,'Accounts opened through the selected end month.']];$('summary').innerHTML=`<p class="summaryContext">${mode==='single'?'The single account is followed through the selected period.':'New accounts open over time. Each monthly contribution is split among active accounts; each matures five years after opening.'}</p>`+metrics.map((m,i)=>`<div class="metric ${i===0?'primary':''}"><small>${m[0]}</small><strong>${m[1]}</strong><span class="metricHelp">${m[2]}</span></div>`).join('');let rows=periods.map(p=>`<tr style="background:${p.account%2?'#f0f7f1':'#f3f5ff'}"><td><b>MP2 #${p.account}</b><br>${fmt(p.start)} – ${fmt(p.end)}</td><td>${cash(p.opening)}</td><td>${cash(p.con)}</td><td style="color:#28774e;font-weight:700">${cash(p.div)}</td><td><b>${cash(p.bal)}</b></td></tr>`);$('schedules').innerHTML='<h3>Dividend periods</h3><p class="muted">Each shaded group is one account; green figures are estimated dividends.</p><div style="overflow:auto"><table><thead><tr><th>Account & period</th><th>Opening balance</th><th>Contributions</th><th>Est. dividends</th><th>Closing balance</th></tr></thead><tbody>'+rows.join('')+'</tbody></table></div>'+ (mode==='ladder'?'<h3>Monthly contribution timeline</h3><p class="muted">Contribution is split evenly across accounts open and not yet matured in each month.</p><div style="overflow:auto"><table><thead><tr><th>Deposit date</th><th>Active accounts</th><th>Allocation per account</th><th>Total deposited</th></tr></thead><tbody>'+Array.from({length:months},(_,m)=>addm(base,m+1)).filter(d=>d<end).map(d=>{let n=accts.filter(a=>a.open<=d&&a.maturity>d).length;return '<tr><td>'+fmt(d)+'</td><td>'+n+'</td><td>'+cash(n?mon/n:0)+'</td><td>'+cash(n?mon:0)+'</td></tr>'}).join('')+'</tbody></table></div><h3>Account maturity dates</h3>'+accts.map((a,i)=>`<details><summary>MP2 #${i+1} · Opens ${fmt(a.open)} · Matures ${fmt(a.maturity)}</summary><p>Initial deposit: ${i===0?cash(init):cash(0)} · Contributions: ${cash(a.principal-(i===0?init:0))}<br>Projected maturity value: ${cash(a.bal)} · ${a.maturity<=end?'Matures within projection':'Future maturity'}</p></details>`).join(''):'');draw(accts,5,base)}function assumptions(){return {mode,initial:+$('initial').value,monthly:+$('monthly').value,rate:+$('rate').value,start:$('start').value,endMonth:mode==='ladder'?$('endMonth').value:undefined,years:5,frequency:+$('freq').value}}function scenarios(){try{return JSON.parse(localStorage.getItem('mp2-scenarios')||'[]').map(x=>x&&x.data?{...x,data:{...x.data,mode:x.data.mode==='growth'?'single':x.data.mode}}:x)}catch(e){return []}}window.loadScenario=i=>{let d=scenarios()[i].data;mode=d.mode;if(mode==='ladder'){$('endMonth').value=savedEnd(d);endMonthEdited=true;}$('initial').value=d.initial;$('ir').value=Math.min(200000,Math.max(5000,Math.round(d.initial/5000)*5000));$('monthly').value=d.monthly;$('mr').value=Math.min(30000,Math.round(d.monthly/500)*500);$('rate').value=d.rate;$('rr').value=d.rate;$('start').value=d.start;if(mode==='single'&&!endMonthEdited)$('endMonth').value=defaultEnd(date());$('freq').value=Math.max(6,Math.min(60,Math.round((+d.frequency||12)/6)*6));document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('active',b.dataset.mode===mode && $('comparePage').classList.contains('hidden')));if(!$('comparePage').classList.contains('hidden'))$('compareTab').classList.add('active');$('freqbox').classList.toggle('hidden',mode!=='ladder');go()};window.deleteScenario=i=>{let xs=scenarios();xs.splice(i,1);localStorage.setItem('mp2-scenarios',JSON.stringify(xs));if(selectedPlan===i){selectedPlan=null;returnResults();$('compareResults').replaceChildren()}else if(selectedPlan>i)selectedPlan--;renderCompare()};$('saveScenario').onclick=()=>{let xs=scenarios();xs.push({name:'Plan '+(xs.length+1),data:assumptions()});localStorage.setItem('mp2-scenarios',JSON.stringify(xs));renderCompare()};let selectedPlan=null;const resultSummary=$('summary'),resultChart=resultSummary.parentElement.querySelector('#chartWrap').closest('.card'),resultSchedule=$('schedules'),resultsHome=resultSummary.parentElement;function renderCompare(){let xs=scenarios();$('compareCards').innerHTML=xs.map((x,i)=>`<div class="planCard ${selectedPlan===i?'selected':''}" draggable="true" ondragstart="dragPlan(${i})" ondragover="event.preventDefault()" ondrop="dropPlan(${i})"><button class="planSelect" onclick="selectPlan(${i})"><b>${x.name}</b><br><small>${x.data.mode==='single'?'Single account':'Ladder'}<br>${x.data.mode==='ladder'?`Opening interval: ${intervalLabel(x.data.frequency)}<br>`:''}Initial deposit: ${cash(x.data.initial)}<br>Monthly contribution: ${cash(x.data.monthly)}<br>Annual dividend assumption: ${x.data.rate}%<br>${x.data.mode==='single'?'Account term: 5 years':`Ladder end month: ${monthLabel(monthDate(savedEnd(x.data)))}`}</small></button><button class="deletePlan" onclick="deleteScenario(${i})" aria-label="Delete ${x.name}">Delete</button></div>`).join('')||'<p class="muted">No saved plans. Save one from a calculator tab.</p>';}window.selectPlan=i=>{selectedPlan=i;$('compareResults').replaceChildren();$('compareResults').append(resultSummary,resultChart,resultSchedule);loadScenario(i);renderCompare()};function removeNullText(root){let walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),nodes=[];while(walker.nextNode())if(walker.currentNode.nodeValue.includes('null'))nodes.push(walker.currentNode);nodes.forEach(n=>{n.nodeValue=n.nodeValue.replace(/null/g,'')})}function returnResults(){const saveRow=$('saveScenario').parentElement;resultsHome.insertBefore(resultSummary,saveRow);resultsHome.insertBefore(resultChart,saveRow.nextSibling);resultsHome.insertBefore(resultSchedule,resultChart.nextSibling)}window.togglePlan=()=>{};let dragIndex=null;window.dragPlan=i=>{dragIndex=i};window.dropPlan=to=>{if(dragIndex===null||dragIndex===to)return;let xs=scenarios(),[moved]=xs.splice(dragIndex,1);xs.splice(to,0,moved);if(selectedPlan===dragIndex)selectedPlan=to;else if(dragIndex<selectedPlan&&to>=selectedPlan)selectedPlan--;else if(dragIndex>selectedPlan&&to<=selectedPlan)selectedPlan++;localStorage.setItem('mp2-scenarios',JSON.stringify(xs));dragIndex=null;renderCompare()};$('compareTab').onclick=()=>{document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active'));$('compareTab').classList.add('active');$('calculator').classList.add('hidden');$('guidePage').classList.add('hidden');$('comparePage').classList.remove('hidden');if(selectedPlan!==null){$('compareResults').replaceChildren();$('compareResults').append(resultSummary,resultChart,resultSchedule);go();removeNullText($('comparePage'))}renderCompare()};$('guideTab').onclick=()=>{document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active'));$('guideTab').classList.add('active');returnResults();$('calculator').classList.add('hidden');$('comparePage').classList.add('hidden');$('guidePage').classList.remove('hidden')};$('modeDescription').addEventListener('click',e=>{if(e.target.closest('#learnLadderLink')){e.preventDefault();$('guideTab').click();requestAnimationFrame(()=>$('ladder-explanation').scrollIntoView({behavior:'smooth',block:'start'}))}});document.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('active',x===b));$('calculator').classList.remove('hidden');$('comparePage').classList.add('hidden');$('guidePage').classList.add('hidden');returnResults();go()}));renderCompare();function draw(as,t,b){let c=$('chart'),ctx=c.getContext('2d'),w=c.width=c.clientWidth,h=260;ctx.clearRect(0,0,w,h);let vals=[];for(let y=0;y<=t;y++){let p=as.reduce((s,a)=>s+(y===0?(a.open<=b?(a.periods[0]?.opening||0):0):(a.periods[Math.min(y,a.periods.length)-1]?.principal||0)),0),v=as.reduce((s,a)=>s+(y===0?(a.open<=b?(a.periods[0]?.opening||0):0):(a.periods[Math.min(y,a.periods.length)-1]?.bal||0)),0);vals.push([p,Math.max(p,v)])}let max=Math.max(1,...vals.map(x=>x[1])),left=76,right=18,top=16,bottom=34,plotH=h-top-bottom,plotW=w-left-right;ctx.font='11px system-ui';ctx.textAlign='right';for(let k=0;k<=4;k++){let value=max*k/4,y=top+plotH*(1-k/4);ctx.strokeStyle='#e1e9e2';ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(w-right,y);ctx.stroke();ctx.fillStyle='#71837d';ctx.fillText(cash(value),left-9,y+4)}ctx.textAlign='center';vals.forEach((v,i)=>{let x=left+(i/Math.max(1,t))*plotW,bottomY=top+plotH,principalY=bottomY-v[0]/max*plotH,totalY=bottomY-v[1]/max*plotH;ctx.fillStyle='#b6d955';ctx.fillRect(x-10,principalY,20,bottomY-principalY);ctx.fillStyle='#176b52';ctx.fillRect(x-10,totalY,20,principalY-totalY);ctx.fillStyle='#60736a';ctx.fillText(i?`Year ${i}`:'Start',x,h-9)});c.onmousemove=e=>{let r=c.getBoundingClientRect(),x=e.clientX-r.left,index=Math.round((x-left)/plotW*t),tip=$('chartTip');if(index<0||index>=vals.length){tip.style.display='none';return}let v=vals[index],total=v[1],dividend=total-v[0];tip.innerHTML=`<b>${index?`Year ${index}`:'Start'}</b><br>Total contributions: ${cash(v[0])}<br>Estimated dividends: ${cash(dividend)}<br>Projected balance: ${cash(total)}`;tip.style.display='block';tip.style.left=Math.max(0,Math.min(r.width-210,x+12))+'px';tip.style.top=Math.max(0,e.clientY-r.top-55)+'px'};c.onmouseleave=()=>$('chartTip').style.display='none'}
-for(const [a,b] of [['initial','ir'],['monthly','mr'],['rate','rr']]){$(a).oninput=()=>{let v=+$(a).value;if(a==='initial')$(b).value=Math.min(200000,Math.max(5000,Math.round(v/5000)*5000));else if(a==='monthly')$(b).value=Math.min(30000,Math.max(0,Math.round(v/500)*500));else $(b).value=v;go()};$(b).oninput=()=>{let v=+$(b).value;if(a==='initial')v=Math.round(v/500)*500;$(b).value=v;$(a).value=v;go()}}document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{mode=b.dataset.mode;document.querySelectorAll('[data-mode]').forEach(x=>x.classList.toggle('active',x===b));$('freqbox').classList.toggle('hidden',mode!=='ladder');go()});$('freq').oninput=go;$('start').oninput=()=>{if(!endMonthEdited&&!Number.isNaN(date().getTime()))$('endMonth').value=defaultEnd(date());go()};$('endMonth').oninput=()=>{endMonthEdited=true;go()};go();
-</script></body></html>
+<!doctype html>
+<html>
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>MP2 Planner</title>
+  <!-- CSS controls the colors, spacing, and responsive layout. -->
+  <style>
+    /* Page colors and default text styling. */
+    body {
+      font: 15px system-ui;
+      margin: 0;
+      background: #f3f7f2;
+      color: #18382f
+    }
+
+    header {
+      padding: 22px;
+      background: #153b31;
+      color: white
+    }
+
+    main {
+      max-width: 1100px;
+      margin: 30px auto;
+      padding: 0 20px
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 16px 0
+    }
+
+    .tabs button,
+    .seg button {
+      padding: 12px;
+      border: 0;
+      background: #e5eee6;
+      color: #496158;
+      cursor: pointer;
+      border-radius: 8px
+    }
+
+    .tabs button.active {
+      background: #176b52;
+      color: #fff;
+      font-weight: 700;
+      box-shadow: 0 2px 5px #123a2b33
+    }
+
+    .seg button.active {
+      background: #176b52;
+      color: #fff;
+      font-weight: 700
+    }
+
+    /* Arrange the assumptions and results in columns. */
+    .layout {
+      display: grid;
+      grid-template-columns: 280px minmax(0, 1fr);
+      gap: 18px
+    }
+
+    .panel,
+    .card {
+      background: white;
+      border: 1px solid #e0e9e1;
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 14px
+    }
+
+    /* Style the labels and controls in the assumptions panel. */
+    .field {
+      margin: 15px 0
+    }
+
+    .field label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 6px
+    }
+
+    .field input,
+    .field select {
+      width: 100%;
+      padding: 9px;
+      border: 1px solid #ccd9cf;
+      border-radius: 7px;
+      box-sizing: border-box
+    }
+
+    .field input[type=range] {
+      padding: 0
+    }
+
+    /* Arrange the result cards and highlight the projected value. */
+    #summary {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px
+    }
+
+    .metric {
+      background: white;
+      border-radius: 12px;
+      padding: 15px
+    }
+
+    .metric strong {
+      display: block;
+      font-size: 21px
+    }
+
+    .primary {
+      background: #176b52;
+      color: white
+    }
+
+    .hidden {
+      display: none
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse
+    }
+
+    td,
+    th {
+      padding: 10px;
+      border-bottom: 1px solid #eee;
+      text-align: right
+    }
+
+    td:first-child,
+    th:first-child {
+      text-align: left
+    }
+
+    details {
+      padding: 12px;
+      border-bottom: 1px solid #eee
+    }
+
+    canvas {
+      width: 100%;
+      height: 220px
+    }
+
+    small,
+    .muted {
+      color: #71837d
+    }
+
+    .helper {
+      display: block;
+      line-height: 1.4;
+      margin: 0 0 7px
+    }
+
+    .summaryContext {
+      grid-column: 1/-1;
+      margin: 0 0 2px;
+      padding: 11px 13px;
+      border-radius: 9px;
+      background: #eaf3eb;
+      color: #496158;
+      line-height: 1.45
+    }
+
+    .metricHelp {
+      display: block;
+      margin-top: 6px;
+      line-height: 1.35;
+      font-size: 12px
+    }
+
+    .primary .metricHelp {
+      color: #d8ece3
+    }
+
+    /* Lay out the cards in Guide & FAQ. */
+    .guideGrid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px
+    }
+
+    .guideGrid .card {
+      margin: 0
+    }
+
+    .guideGrid h3 {
+      margin-top: 0
+    }
+
+    .guideCallout {
+      background: #eaf3eb;
+      border-left: 4px solid #176b52;
+      padding: 12px 14px;
+      border-radius: 8px;
+      line-height: 1.5
+    }
+
+    .guideExample {
+      border: 1px solid #dce7de;
+      border-radius: 10px;
+      padding: 13px;
+      margin: 10px 0
+    }
+
+    .guideExample p:last-child {
+      margin-bottom: 0
+    }
+
+    .guideList {
+      padding-left: 20px;
+      line-height: 1.55
+    }
+
+    .guideGrid p,
+    .guideGrid li {
+      line-height: 1.5
+    }
+
+    @media(max-width:750px) {
+      .layout {
+        grid-template-columns: minmax(0, 1fr)
+      }
+
+      #summary {
+        grid-template-columns: repeat(2, minmax(0, 1fr))
+      }
+
+      .guideGrid {
+        grid-template-columns: 1fr
+      }
+    }
+
+    /* Style saved plans and the controls for selecting or deleting them. */
+    .planCard {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      width: 100%;
+      text-align: left;
+      border: 1px solid #dce7de;
+      padding: 12px;
+      border-radius: 10px;
+      margin: 8px 0;
+      cursor: pointer
+    }
+
+    .planCard.selected {
+      background: #eaf4ec;
+      border-color: #176b52;
+      color: #18382f
+    }
+
+    .planSelect {
+      flex: 1;
+      text-align: left;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      padding: 0;
+      cursor: pointer
+    }
+
+    .deletePlan {
+      border: 1px solid #e5caca;
+      border-radius: 6px;
+      background: white;
+      color: #a34747;
+      padding: 5px 8px;
+      cursor: pointer
+    }
+
+    .saveRow {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 11px 14px;
+      margin-bottom: 12px
+    }
+
+    .saveRow.card {
+      margin: 10px 0 14px
+    }
+
+    .saveRow button {
+      padding: 9px 14px;
+      border: 0;
+      border-radius: 8px;
+      background: #176b52;
+      color: #fff;
+      font: inherit;
+      font-weight: 650;
+      cursor: pointer
+    }
+
+    .saveRow button:hover {
+      background: #125941
+    }
+
+    .saveRow small {
+      line-height: 1.4
+    }
+
+    .note {
+      background: #e9f1e7;
+      padding: 15px;
+      border-radius: 10px;
+      margin-top: 15px;
+      font-size: 13px
+    }
+
+    @media(max-width:750px) {
+      .layout {
+        grid-template-columns: minmax(0, 1fr)
+      }
+
+      #summary {
+        grid-template-columns: repeat(2, minmax(0, 1fr))
+      }
+    }
+
+    .layout>* {
+      min-width: 0
+    }
+
+    .metric {
+      min-width: 0;
+      overflow-wrap: anywhere
+    }
+
+    .planCard {
+      box-sizing: border-box
+    }
+
+    .planSelect {
+      min-width: 0;
+      overflow-wrap: anywhere
+    }
+  </style>
+</head>
+
+<body>
+  <!-- The header and navigation introduce the app and switch between views. -->
+  <header><b>MP2 • Planner</b></header>
+  <main>
+    <h1>Your savings, mapped out.</h1>
+    <p class="muted">Explore savings estimates and when your accounts may mature.</p>
+    <div class="tabs"><button class="active" data-mode="single">Single account</button><button
+        data-mode="ladder">Ladder</button><button id="compareTab">Compare plans</button><button
+        id="guideTab">Guide & FAQ</button></div>
+    <!-- Compare plans displays saved assumptions and the selected result. -->
+    <div id="comparePage" class="layout hidden">
+      <aside class="panel">
+        <h3>Saved plans</h3>
+        <p class="muted">Select plans to compare.</p>
+        <div id="compareCards"></div>
+      </aside>
+      <section id="compareResults"></section>
+    </div>
+    <!-- The guide contains explanations and worked examples. -->
+    <section id="guidePage" class="hidden">
+      <div class="card">
+        <h2>Guide &amp; FAQ</h2>
+        <p class="muted">This is a learning tool for trying different MP2 deposit, contribution,
+          rate, and time assumptions. It estimates possible balances and account maturity dates so
+          you can understand the tradeoffs and compare plans.</p>
+        <div class="guideCallout"><b>Estimates only.</b> This planner uses a constant assumed
+          dividend rate and a simplified monthly-balance model. Actual Pag-IBIG dividend rates,
+          posting dates, and credited amounts may differ.</div>
+      </div>
+      <div class="guideGrid">
+        <section class="card">
+          <h3>Why plan your savings?</h3>
+          <p>Saving means setting money aside for future use. Investing means putting money into a
+            product in hopes of earning more, with uncertainty and rules about access. People save
+            or invest to prepare for goals, future expenses, and longer-term needs; products differ
+            in how they may earn returns and when money is available.</p>
+          <p>This planner helps you explore assumptions and compare possible MP2 plans. It does not
+            open an account or tell you which option is right for you.</p>
+        </section>
+        <section class="card">
+          <h3>What is compounding?</h3>
+          <p>When earnings stay in an account, later earnings may be based on both your
+            contributions and earlier credited earnings. This is called compounding.</p>
+          <p>This calculator assumes dividends stay in each account and compound at each
+            account-year end. It does not model MP2's annual cash payout option.</p>
+        </section>
+        <section class="card">
+          <h3>What is MP2? How is it different from a HYSA?</h3>
+          <p>Modified Pag-IBIG II (MP2) is Pag-IBIG Fund's voluntary savings program. Each account
+            has a five-year maturity, and its dividend rate is declared rather than fixed in
+            advance. <a href="https://pagibigfund.gov.ph/about_news.html" target="_blank"
+              rel="noopener">See Pag-IBIG Fund's MP2 information</a>.</p>
+          <p>A high-yield savings account (HYSA) is a general name for a bank savings account
+            offering a comparatively higher interest rate. Rates, access, and conditions vary by
+            bank. It is an example of a different kind of place to save, not one specific Philippine
+            product.</p>
+        </section>
+        <section class="card">
+          <h3>How to use the calculators</h3>
+          <ol class="guideList">
+            <li>Choose <b>Single account</b> to estimate one account, or <b>New account
+                frequency</b> to estimate accounts opened over time.</li>
+            <li>Set the initial deposit, monthly contribution, assumed annual dividend rate, start
+              date, and projection period.</li>
+            <li>Read the summary, chart, and schedule together. The results are estimates under the
+              assumptions shown.</li>
+          </ol>
+        </section>
+        <section class="card" id="ladder-explanation">
+          <h3>What is a ladder?</h3>
+          <p>A ladder means opening separate five-year accounts at different times. People use this
+            approach to spread expected maturity dates over time, instead of having every account
+            mature together. Each account still has its own five-year term.</p>
+          <div class="guideExample"><b>Example:</b> open one account now and another every year. If
+            your monthly contribution is ₱6,000, it goes to one active account at first (₱6,000).
+            When a second account opens, the same ₱6,000 is split (₱3,000 each). With three active
+            accounts, it is ₱2,000 each. The monthly total is never multiplied.</div>
+          <p class="muted">Each account is estimated to mature five years after it opens. Later
+            accounts may mature after the selected account-opening period.</p>
+          <p>A new account starts without another initial deposit. From the first scheduled monthly
+            contribution on or after it opens, it shares the same total with the other open accounts
+            that have not matured.</p>
+        </section>
+        <section class="card">
+          <h3>One account or new accounts over time?</h3>
+          <p><b>Single account</b> follows one account for five years. Monthly contributions go into
+            that account.</p>
+          <p><b>New account frequency</b> opens separate five-year accounts over time. This is often
+            called a ladder. The monthly contribution is split across accounts that are open and
+            have not matured.</p>
+        </section>
+        <section class="card">
+          <h3>How the estimate is calculated</h3>
+          <p>For each account, the app adds the month's contribution to its balance, then estimates
+            that month's dividend as:</p>
+          <div class="guideExample"><b>Monthly dividend estimate</b><br>Balance after contribution ×
+            annual rate ÷ 12</div>
+          <p>It adds the 12 monthly estimates and credits them at the account-year end. Credited
+            dividends are included in later years' estimates.</p>
+          <p><b>Total contributions</b> = initial deposit + monthly contributions.</p>
+          <p><b>Estimated dividends</b> = projected value − total contributions.</p>
+          <p><b>Projected value</b> = total contributions + estimated dividends.</p>
+          <p class="muted">Monthly contributions are scheduled on monthly dates after the start
+            date; the Ladder end month includes contributions scheduled in that month. Each account
+            matures five years after it opens.</p>
+        </section>
+        <section class="card">
+          <h3>Worked examples</h3>
+          <div class="guideExample"><b>Single account · 5 years</b><br>₱50,000 initial + ₱5,000
+            monthly · 7.12% assumed rate<br><b>₱345,000</b> total contributions + <b>₱77,680</b>
+            estimated dividends = <b>₱422,680</b> projected value.</div>
+          <div class="guideExample"><b>Ladder · 5 years · new account every 12 months</b><br>₱50,000
+            initial + ₱5,000 monthly · 7.12% assumed rate<br>Five accounts open. The initial deposit
+            goes to account #1. When two accounts are active, the ₱5,000 monthly total is split into
+            ₱2,500 each.<br><b>₱345,000</b> total contributions + <b>₱102,620</b> estimated
+            dividends = <b>₱447,620</b> total estimated maturity values.</div>
+        </section>
+        <section class="card">
+          <h3>How the ladder works</h3>
+          <ul class="guideList">
+            <li>The first account opens on your start date. New accounts open at the selected
+              frequency while their opening date is within the projection period.</li>
+            <li>Your initial deposit funds account #1 only. It is not repeated for later accounts.
+            </li>
+            <li>A new account starts without another initial deposit. From the first scheduled
+              monthly contribution on or after it opens, it shares the same total with all other
+              open accounts that have not matured.</li>
+            <li>Each month's selected contribution is split evenly among accounts that are already
+              open and not yet matured. The total across accounts stays equal to your monthly
+              contribution.</li>
+            <li>Each account has a five-year term. Its estimated maturity date is five years after
+              it opens.</li>
+            <li>The Ladder end month is the last month for account openings and monthly
+              contributions. If it falls between openings, no extra account opens. Each account
+              still matures five years after its own opening date.</li>
+          </ul>
+        </section>
+        <section class="card">
+          <h3>When is ladder money available?</h3>
+          <p>Each account has its own maturity date. Account #1 matures five years after the start
+            date; later accounts mature five years after their own opening dates.</p>
+          <p>The ladder's projected value adds the estimated maturity values of accounts opened
+            during your selected projection period. Some of those accounts may mature <b>after</b>
+            that projection period, so the summary is not necessarily the amount available at the
+            period's end.</p>
+          <p>The planner does not determine withdrawal eligibility or model account withdrawals.
+            Check Pag-IBIG's current rules for actual account maturity and access.</p>
+        </section>
+        <section class="card">
+          <h3>Frequently asked questions</h3>
+          <details>
+            <summary>Where does the ladder's initial deposit go?</summary>
+            <p>It goes to MP2 account #1 only. Later accounts start with no separate initial
+              deposit.</p>
+          </details>
+          <details>
+            <summary>Does my monthly contribution go into every active account in full?</summary>
+            <p>No. It is split evenly across all open, unmatured accounts. For example, ₱5,000
+              across two active accounts means ₱2,500 to each.</p>
+          </details>
+          <details>
+            <summary>What does the assumed dividend rate mean?</summary>
+            <p>It is a fixed what-if rate for the estimate, not a forecast or a guaranteed Pag-IBIG
+              rate. Change it to compare scenarios.</p>
+          </details>
+          <details>
+            <summary>Why can an account mature after my projection period?</summary>
+            <p>The projection period controls which accounts are opened. Each ladder account still
+              has its own five-year term, so a later account can mature after the selected period
+              ends.</p>
+          </details>
+          <details>
+            <summary>Does the result match Pag-IBIG's official computation?</summary>
+            <p>No. It uses a simplified monthly-balance approximation with annual dividend
+              crediting. It does not model official daily balances, posting delays, rate changes,
+              withdrawals, or other account-specific events.</p>
+          </details>
+        </section>
+      </div>
+    </section>
+    <div id="calculator" class="layout">
+      <aside class="panel">
+        <h3>Assumptions</h3>
+        <p id="modeDescription" class="muted">A single MP2 account matures after five years. You can
+          add monthly contributions if you wish.</p>
+        <div class="field"><label for="initial">Initial deposit</label><small id="initialHelp"
+            class="helper">The amount first placed in this account.</small><input id="initial"
+            type="number" value="50000" min="500" max="200000"><input id="ir" type="range"
+            aria-label="Initial deposit slider" min="5000" max="200000" step="5000" value="50000">
+        </div>
+        <!-- Monthly contributions are optional. The slider and number field share a value. -->
+        <div class="field"><label for="monthly">Monthly contribution (optional)</label><small
+            id="monthlyHelp" class="helper">Monthly deposits go into the same account.</small><input
+            id="monthly" type="number" value="0" placeholder="0" min="0" max="30000"><input id="mr"
+            type="range" aria-label="Monthly contribution slider" min="0" max="30000" step="500"
+            value="0"></div>
+        <!-- The annual rate is an assumption used in the estimate. -->
+        <div class="field"><label for="rate">Assumed annual dividend rate (%)</label><small
+            class="helper">Default 7.12% is Pag-IBIG’s declared MP2 rate for 2025. Future rates can
+            change, so this remains a fixed what-if assumption. <a
+              href="https://pagibigfund.gov.ph/about_news.html" target="_blank"
+              rel="noopener">Pag-IBIG announcement</a>.</small><input id="rate" type="number"
+            value="7.12" min="3" max="10" step=".25"><input id="rr" type="range"
+            aria-label="Assumed annual dividend rate slider" min="3" max="10" step=".25"
+            value="7.12"></div>
+        <!-- Ladder settings appear when the user selects Ladder. -->
+        <div class="field hidden" id="periodBox"><label for="endMonth">Ladder end
+            month</label><small class="helper">Include openings and scheduled contributions through
+            this month. Each account matures five years after it opens. The maximum window is 50
+            years.</small><input id="endMonth" type="month"><small id="endMonthHelp"
+            class="helper"></small></div>
+        <div id="freqbox" class="field hidden"><label for="freq">New account frequency</label><small
+            class="helper">How often another five-year account opens. Contributions are split across
+            all open accounts that have not matured.</small><select id="freq">
+            <option value="6">Every 6 months</option>
+            <option value="12" selected>Every 1 year (12 months)</option>
+            <option value="18">Every 1.5 years (18 months)</option>
+            <option value="24">Every 2 years (24 months)</option>
+            <option value="30">Every 2.5 years (30 months)</option>
+            <option value="36">Every 3 years (36 months)</option>
+            <option value="42">Every 3.5 years (42 months)</option>
+            <option value="48">Every 4 years (48 months)</option>
+            <option value="54">Every 4.5 years (54 months)</option>
+            <option value="60">Every 5 years (60 months)</option>
+          </select></div>
+        <div class="field"><label for="start">Start date</label><small class="helper">When the first
+            account opens. Used to show account periods and maturity dates.</small><input id="start"
+            type="date"></div>
+      </aside>
+      <!-- Results include summary cards, a save button, a chart, and schedules. -->
+      <div>
+        <div id="summary"></div>
+        <div class="saveRow card"><button id="saveScenario" type="button"
+            title="Save these assumptions so you can open them in Compare plans">Save
+            plan</button><small>Save this setup, then open Compare plans to view it beside your
+            other plans.</small></div>
+        <div class="card">
+          <div
+            style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+            <b>Projected balance</b>
+            <div style="display:flex;gap:16px;font-size:13px;color:#52675d"><span><i
+                  style="display:inline-block;width:11px;height:11px;background:#b6d955;border-radius:2px;margin-right:6px"></i>Total
+                contributions</span><span><i
+                  style="display:inline-block;width:11px;height:11px;background:#176b52;border-radius:2px;margin-right:6px"></i>Estimated
+                dividends</span></div>
+          </div>
+          <p id="chartContext" class="muted"></p>
+          <div id="chartWrap" style="position:relative"><canvas id="chart"></canvas>
+            <div id="chartTip"
+              style="display:none;position:absolute;z-index:2;background:#153b31;color:#fff;padding:9px 12px;border-radius:8px;font-size:12px;pointer-events:none;box-shadow:0 4px 14px #123a2b33">
+            </div>
+          </div>
+        </div>
+        <div class="card" id="schedules"></div>
+      </div>
+    </div>
+    <div class="note">Monthly average balance approximation; contributions on each monthly
+      anniversary. Dividends are credited and compounded annually at each account anniversary. Rate
+      remains a hypothetical constant. This is not Pag-IBIG’s official computation; actual rates and
+      crediting may differ. MP2 dividends are tax-free; no bank withholding is applied.</div>
+  </main>
+  <!-- JavaScript calculates estimates and responds to user actions. -->
+  <script>
+// Find an element by its HTML id. The rest of the script uses this shortcut.
+const $ = x => document.getElementById(x);
+let mode = 'single', endMonthEdited = false;
+const intervalLabel = n => {
+    n = Math.max(6, Math.min(60, Math.round((+n || 12) / 6) * 6));
+    let y = n / 12;
+    return n < 12 ? `Every ${n} months` : `Every ${Number.isInteger(y) ? y : y.toFixed(1)} ${y === 1 ? 'year' : 'years'} (${n} months)`;
+};
+// Set the starting date and define helpers for displaying money and dates.
+const now = new Date();
+$('start').value = now.toISOString().slice(0, 10);
+const fmt = d => d.toLocaleDateString('en-PH', {
+    day: 'numeric', month: 'short', year: 'numeric'
+}), cash = n => '₱' + Math.round(n).toLocaleString('en-PH'), date = () => {
+    let [y, m, d] = $('start').value.split('-').map(Number);
+    return new Date(y, m - 1, d);
+}, addm = (d, n) => {
+    let x = new Date(d);
+    x.setDate(1);
+    x.setMonth(x.getMonth() + n);
+    x.setDate(Math.min(d.getDate(), new Date(x.getFullYear(), x.getMonth() + 1, 0).getDate()));
+    return x;
+}, day = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n), ann = (d, n) => addm(d, n * 12);
+// Convert between dates and the month values used by the ladder controls.
+const monthKey = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`, monthIndex = v => {
+    let [y, m] = v.split('-').map(Number);
+    return y * 12 + m - 1;
+}, parseDay = v => {
+    let [y, m, d] = v.split('-').map(Number);
+    return new Date(y, m - 1, d);
+}, monthDate = v => parseDay(v + '-01'), monthLabel = d => d.toLocaleDateString('en-PH', { month: 'long', year: 'numeric' }), defaultEnd = d => monthKey(addm(d, 59)), savedEnd = d => d.endMonth || defaultEndForYears(d.start, d.years), defaultEndForYears = (start, y) => monthKey(addm(parseDay(start), (Number(y) || 5) * 12 - 1));
+$('endMonth').value = defaultEnd(date());
+// Calculate one account year by year, adding monthly deposits and annual dividends.
+function account(open, initial, monthly, term, contributionStart = null, plan = null, planOffset = 0) {
+    let bal = initial, principal = initial, periods = [];
+    for (let y = 0; y < term; y++) {
+        let start = ann(open, y), end = day(ann(open, y + 1), -1), con = 0, div = 0, opening = bal;
+        for (let m = 0; m < 12; m++) {
+            let dep = addm(open, y * 12 + m), amount = plan ? (plan.get(planOffset + y * 12 + m) || 0) : ((dep > open && (!contributionStart || dep >= contributionStart)) ? monthly : 0);
+            if (amount) {
+                bal += amount;
+                principal += amount;
+                con += amount;
+            }
+            div += bal * (+$('rate').value / 100) / 12;
+        }
+        bal += div;
+        periods.push({
+            start, end, opening, con, div, bal, principal
+        });
+    }
+    return {
+        open, maturity: ann(open, 5), principal, bal, div: bal - principal, periods
+    };
+}
+// Read the current inputs, calculate the accounts, and update the visible results.
+function go() {
+    $('modeDescription').innerHTML = mode === 'single' ? 'A single MP2 account matures after five years. You can add monthly contributions if you wish.' : 'Open separate five-year accounts over time; the same monthly contribution is split across accounts that are active. <a id="learnLadderLink" href="#ladder-explanation">Learn more about ladder</a>.';
+    $('initialHelp').textContent = mode === 'single' ? 'The amount first placed in this account.' : 'The initial deposit funds account #1 only; later accounts do not get another initial deposit.';
+    $('monthlyHelp').textContent = mode === 'single' ? 'Optional. Leave blank or enter 0 if you plan to make no monthly deposits.' : 'Optional. This total is split evenly across open accounts that have not matured. Leave blank for no monthly deposits.';
+    $('periodBox').classList.toggle('hidden', mode === 'single');
+    const base = date(), rawInitial = $('initial').value === '' ? NaN : Number($('initial').value), rawMonthly = $('monthly').value === '' ? 0 : Number($('monthly').value), rawRate = $('rate').value === '' ? NaN : Number($('rate').value), startMonth = monthKey(base), chosenEnd = $('endMonth').value;
+    let months = mode === 'single' ? 60 : monthIndex(chosenEnd) - monthIndex(startMonth) + 1;
+    if (mode === 'ladder' && !Number.isNaN(base.getTime())) {
+        $('endMonth').min = startMonth;
+        $('endMonth').max = monthKey(addm(base, 599));
+    }
+    let validEnd = mode === 'single' || (/^\d{4}-(0[1-9]|1[0-2])$/.test(chosenEnd) && Number.isFinite(months) && months >= 1 && months <= 600);
+    $('endMonthHelp').textContent = '';
+    if (!validEnd || !Number.isFinite(rawInitial) || rawInitial < 500 || !Number.isFinite(rawMonthly) || rawMonthly < 0 || rawMonthly > 30000 || !Number.isFinite(rawRate) || rawRate < 3 || rawRate > 10 || Number.isNaN(base.getTime())) {
+        $('summary').innerHTML = '<div class="metric primary" style="grid-column:1/-1"><strong>Check your assumptions</strong><small>' + (!validEnd ? 'Choose an end month from the start month through the next 50 years.' : 'Initial deposit must be at least ₱500. Monthly contribution must be ₱0–₱30,000, and rate must be 3%–10%.') + '</small></div>';
+        $('schedules').innerHTML = '<p class="muted">Correct the highlighted assumption to see a projection.</p>';
+        draw([], 5, base);
+        return;
+    }
+    const init = rawInitial, mon = rawMonthly;
+    let accts = [], end = mode === 'single' ? ann(base, 5) : addm(monthDate(chosenEnd), 1);
+    if (mode === 'single')
+        accts = [account(base, init, mon, 5)];
+    else {
+        let interval = +$('freq').value, opens = [];
+        for (let i = 0;; i++) {
+            let o = addm(base, i * interval);
+            if (o >= end)
+                break;
+            opens.push(o);
+        }
+        let depositDates = Array.from({ length: months }, (_, m) => ({ date: addm(base, m + 1), month: m + 1 })).filter(x => x.date < end);
+        let plans = opens.map(() => new Map());
+        for (const d of depositDates) {
+            let active = opens.map((o, i) => ({ o, i })).filter(x => x.o <= d.date && ann(x.o, 5) > d.date);
+            if (active.length)
+                for (const x of active)
+                    plans[x.i].set(d.month, mon / active.length);
+        }
+        accts = opens.map((o, i) => account(o, i === 0 ? init : 0, 0, 5, o, plans[i], i * interval));
+    }
+    if (mode === 'ladder') {
+        let last = accts.at(-1);
+        $('endMonthHelp').textContent = `Last account opens ${fmt(last.open)} and matures ${fmt(last.maturity)}. Accounts mature on their own dates.`;
+    }
+    let periods = accts.flatMap((a, i) => a.periods.map(p => ({ ...p, account: i + 1 }))), principal = accts.reduce((s, a) => s + a.principal, 0), div = accts.reduce((s, a) => s + a.div, 0), value = principal + div;
+    let matured = accts.filter(a => a.maturity <= end);
+    $('chartContext').textContent = mode === 'single' ? 'Each bar shows the estimated account balance at the end of that account year.' : 'The ladder chart groups accounts by years since each one opened; it is not a calendar-date total for the full ladder.';
+    let metrics = [['Projected value', cash(value), mode === 'single' ? 'Estimated balance at the end of the selected period.' : 'Sum of account maturity values; some may mature later.'], ['Total contributions', cash(principal), 'Initial deposit plus scheduled monthly contributions.'], ['Est. dividends', cash(div), 'Estimated dividends under the fixed rate assumption.'], ['MP2 accounts', accts.length, 'Accounts opened through the selected end month.']];
+    $('summary').innerHTML = `<p class="summaryContext">${mode === 'single' ? 'The single account is followed through the selected period.' : 'New accounts open over time. Each monthly contribution is split among active accounts; each matures five years after opening.'}</p>` + metrics.map((m, i) => `<div class="metric ${i === 0 ? 'primary' : ''}"><small>${m[0]}</small><strong>${m[1]}</strong><span class="metricHelp">${m[2]}</span></div>`).join('');
+    let rows = periods.map(p => `<tr style="background:${p.account % 2 ? '#f0f7f1' : '#f3f5ff'}"><td><b>MP2 #${p.account}</b><br>${fmt(p.start)} – ${fmt(p.end)}</td><td>${cash(p.opening)}</td><td>${cash(p.con)}</td><td style="color:#28774e;font-weight:700">${cash(p.div)}</td><td><b>${cash(p.bal)}</b></td></tr>`);
+    $('schedules').innerHTML = '<h3>Dividend periods</h3><p class="muted">Each shaded group is one account; green figures are estimated dividends.</p><div style="overflow:auto"><table><thead><tr><th>Account & period</th><th>Opening balance</th><th>Contributions</th><th>Est. dividends</th><th>Closing balance</th></tr></thead><tbody>' + rows.join('') + '</tbody></table></div>' + (mode === 'ladder' ? '<h3>Monthly contribution timeline</h3><p class="muted">Contribution is split evenly across accounts open and not yet matured in each month.</p><div style="overflow:auto"><table><thead><tr><th>Deposit date</th><th>Active accounts</th><th>Allocation per account</th><th>Total deposited</th></tr></thead><tbody>' + Array.from({ length: months }, (_, m) => addm(base, m + 1)).filter(d => d < end).map(d => {
+        let n = accts.filter(a => a.open <= d && a.maturity > d).length;
+        return '<tr><td>' + fmt(d) + '</td><td>' + n + '</td><td>' + cash(n ? mon / n : 0) + '</td><td>' + cash(n ? mon : 0) + '</td></tr>';
+    }).join('') + '</tbody></table></div><h3>Account maturity dates</h3>' + accts.map((a, i) => `<details><summary>MP2 #${i + 1} · Opens ${fmt(a.open)} · Matures ${fmt(a.maturity)}</summary><p>Initial deposit: ${i === 0 ? cash(init) : cash(0)} · Contributions: ${cash(a.principal - (i === 0 ? init : 0))}<br>Projected maturity value: ${cash(a.bal)} · ${a.maturity <= end ? 'Matures within projection' : 'Future maturity'}</p></details>`).join('') : '');
+    draw(accts, 5, base);
+}
+// Collect the current inputs so a plan can be saved and loaded later.
+function assumptions() {
+    return {
+        mode, initial: +$('initial').value, monthly: +$('monthly').value, rate: +$('rate').value, start: $('start').value, endMonth: mode === 'ladder' ? $('endMonth').value : undefined, years: 5, frequency: +$('freq').value
+    };
+}
+// Read saved plans from this browser's local storage.
+function scenarios() {
+    try {
+        return JSON.parse(localStorage.getItem('mp2-scenarios') || '[]').map(x => x && x.data ? { ...x, data: { ...x.data, mode: x.data.mode === 'growth' ? 'single' : x.data.mode } } : x);
+    }
+    catch (e) {
+        return [];
+    }
+}
+// Restore a saved plan into the input fields.
+window.loadScenario = i => {
+    let d = scenarios()[i].data;
+    mode = d.mode;
+    if (mode === 'ladder') {
+        $('endMonth').value = savedEnd(d);
+        endMonthEdited = true;
+    }
+    $('initial').value = d.initial;
+    $('ir').value = Math.min(200000, Math.max(5000, Math.round(d.initial / 5000) * 5000));
+    $('monthly').value = d.monthly;
+    $('mr').value = Math.min(30000, Math.round(d.monthly / 500) * 500);
+    $('rate').value = d.rate;
+    $('rr').value = d.rate;
+    $('start').value = d.start;
+    if (mode === 'single' && !endMonthEdited)
+        $('endMonth').value = defaultEnd(date());
+    $('freq').value = Math.max(6, Math.min(60, Math.round((+d.frequency || 12) / 6) * 6));
+    document.querySelectorAll('[data-mode]').forEach(b => b.classList.toggle('active', b.dataset.mode === mode && $('comparePage').classList.contains('hidden')));
+    if (!$('comparePage').classList.contains('hidden'))
+        $('compareTab').classList.add('active');
+    $('freqbox').classList.toggle('hidden', mode !== 'ladder');
+    go();
+};
+// Remove a saved plan and refresh the comparison list.
+window.deleteScenario = i => {
+    let xs = scenarios();
+    xs.splice(i, 1);
+    localStorage.setItem('mp2-scenarios', JSON.stringify(xs));
+    if (selectedPlan === i) {
+        selectedPlan = null;
+        returnResults();
+        $('compareResults').replaceChildren();
+    }
+    else if (selectedPlan > i)
+        selectedPlan--;
+    renderCompare();
+};
+// Save the current assumptions when the user clicks Save plan.
+$('saveScenario').onclick = () => {
+    let xs = scenarios();
+    xs.push({ name: 'Plan ' + (xs.length + 1), data: assumptions() });
+    localStorage.setItem('mp2-scenarios', JSON.stringify(xs));
+    renderCompare();
+};
+// Keep references to the result sections so they can move between views.
+let selectedPlan = null;
+const resultSummary = $('summary'), resultChart = resultSummary.parentElement.querySelector('#chartWrap').closest('.card'), resultSchedule = $('schedules'), resultsHome = resultSummary.parentElement;
+// Build the list of saved plan cards.
+function renderCompare() {
+    let xs = scenarios();
+    $('compareCards').innerHTML = xs.map((x, i) => `<div class="planCard ${selectedPlan === i ? 'selected' : ''}" draggable="true" ondragstart="dragPlan(${i})" ondragover="event.preventDefault()" ondrop="dropPlan(${i})"><button class="planSelect" onclick="selectPlan(${i})"><b>${x.name}</b><br><small>${x.data.mode === 'single' ? 'Single account' : 'Ladder'}<br>${x.data.mode === 'ladder' ? `Opening interval: ${intervalLabel(x.data.frequency)}<br>` : ''}Initial deposit: ${cash(x.data.initial)}<br>Monthly contribution: ${cash(x.data.monthly)}<br>Annual dividend assumption: ${x.data.rate}%<br>${x.data.mode === 'single' ? 'Account term: 5 years' : `Ladder end month: ${monthLabel(monthDate(savedEnd(x.data)))}`}</small></button><button class="deletePlan" onclick="deleteScenario(${i})" aria-label="Delete ${x.name}">Delete</button></div>`).join('') || '<p class="muted">No saved plans. Save one from a calculator tab.</p>';
+}
+// Show the selected plan in the comparison view.
+window.selectPlan = i => {
+    selectedPlan = i;
+    $('compareResults').replaceChildren();
+    $('compareResults').append(resultSummary, resultChart, resultSchedule);
+    loadScenario(i);
+    renderCompare();
+};
+// Remove leftover null text from the comparison view.
+function removeNullText(root) {
+    let walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), nodes = [];
+    while (walker.nextNode())
+        if (walker.currentNode.nodeValue.includes('null'))
+            nodes.push(walker.currentNode);
+    nodes.forEach(n => {
+        n.nodeValue = n.nodeValue.replace(/null/g, '');
+    });
+}
+// Move the result sections back to the calculator view.
+function returnResults() {
+    const saveRow = $('saveScenario').parentElement;
+    resultsHome.insertBefore(resultSummary, saveRow);
+    resultsHome.insertBefore(resultChart, saveRow.nextSibling);
+    resultsHome.insertBefore(resultSchedule, resultChart.nextSibling);
+}
+window.togglePlan = () => {
+};
+// Track a card while it is dragged and save the new order after dropping it.
+let dragIndex = null;
+window.dragPlan = i => {
+    dragIndex = i;
+};
+window.dropPlan = to => {
+    if (dragIndex === null || dragIndex === to)
+        return;
+    let xs = scenarios(), [moved] = xs.splice(dragIndex, 1);
+    xs.splice(to, 0, moved);
+    if (selectedPlan === dragIndex)
+        selectedPlan = to;
+    else if (dragIndex < selectedPlan && to >= selectedPlan)
+        selectedPlan--;
+    else if (dragIndex > selectedPlan && to <= selectedPlan)
+        selectedPlan++;
+    localStorage.setItem('mp2-scenarios', JSON.stringify(xs));
+    dragIndex = null;
+    renderCompare();
+};
+// Switch between Compare plans, Guide & FAQ, and the calculator tabs.
+$('compareTab').onclick = () => {
+    document.querySelectorAll('.tabs button').forEach(b => b.classList.remove('active'));
+    $('compareTab').classList.add('active');
+    $('calculator').classList.add('hidden');
+    $('guidePage').classList.add('hidden');
+    $('comparePage').classList.remove('hidden');
+    if (selectedPlan !== null) {
+        $('compareResults').replaceChildren();
+        $('compareResults').append(resultSummary, resultChart, resultSchedule);
+        go();
+        removeNullText($('comparePage'));
+    }
+    renderCompare();
+};
+$('guideTab').onclick = () => {
+    document.querySelectorAll('.tabs button').forEach(b => b.classList.remove('active'));
+    $('guideTab').classList.add('active');
+    returnResults();
+    $('calculator').classList.add('hidden');
+    $('comparePage').classList.add('hidden');
+    $('guidePage').classList.remove('hidden');
+};
+$('modeDescription').addEventListener('click', e => {
+    if (e.target.closest('#learnLadderLink')) {
+        e.preventDefault();
+        $('guideTab').click();
+        requestAnimationFrame(() => $('ladder-explanation').scrollIntoView({ behavior: 'smooth', block: 'start' }));
+    }
+});
+document.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('active', x === b));
+    $('calculator').classList.remove('hidden');
+    $('comparePage').classList.add('hidden');
+    $('guidePage').classList.add('hidden');
+    returnResults();
+    go();
+}));
+renderCompare();
+// Draw the stacked balance bars and show details when the pointer moves over them.
+function draw(as, t, b) {
+    let c = $('chart'), ctx = c.getContext('2d'), w = c.width = c.clientWidth, h = 260;
+    ctx.clearRect(0, 0, w, h);
+    let vals = [];
+    for (let y = 0; y <= t; y++) {
+        let p = as.reduce((s, a) => s + (y === 0 ? (a.open <= b ? (a.periods[0]?.opening || 0) : 0) : (a.periods[Math.min(y, a.periods.length) - 1]?.principal || 0)), 0), v = as.reduce((s, a) => s + (y === 0 ? (a.open <= b ? (a.periods[0]?.opening || 0) : 0) : (a.periods[Math.min(y, a.periods.length) - 1]?.bal || 0)), 0);
+        vals.push([p, Math.max(p, v)]);
+    }
+    let max = Math.max(1, ...vals.map(x => x[1])), left = 76, right = 18, top = 16, bottom = 34, plotH = h - top - bottom, plotW = w - left - right;
+    ctx.font = '11px system-ui';
+    ctx.textAlign = 'right';
+    for (let k = 0; k <= 4; k++) {
+        let value = max * k / 4, y = top + plotH * (1 - k / 4);
+        ctx.strokeStyle = '#e1e9e2';
+        ctx.beginPath();
+        ctx.moveTo(left, y);
+        ctx.lineTo(w - right, y);
+        ctx.stroke();
+        ctx.fillStyle = '#71837d';
+        ctx.fillText(cash(value), left - 9, y + 4);
+    }
+    ctx.textAlign = 'center';
+    vals.forEach((v, i) => {
+        let x = left + (i / Math.max(1, t)) * plotW, bottomY = top + plotH, principalY = bottomY - v[0] / max * plotH, totalY = bottomY - v[1] / max * plotH;
+        ctx.fillStyle = '#b6d955';
+        ctx.fillRect(x - 10, principalY, 20, bottomY - principalY);
+        ctx.fillStyle = '#176b52';
+        ctx.fillRect(x - 10, totalY, 20, principalY - totalY);
+        ctx.fillStyle = '#60736a';
+        ctx.fillText(i ? `Year ${i}` : 'Start', x, h - 9);
+    });
+    c.onmousemove = e => {
+        let r = c.getBoundingClientRect(), x = e.clientX - r.left, index = Math.round((x - left) / plotW * t), tip = $('chartTip');
+        if (index < 0 || index >= vals.length) {
+            tip.style.display = 'none';
+            return;
+        }
+        let v = vals[index], total = v[1], dividend = total - v[0];
+        tip.innerHTML = `<b>${index ? `Year ${index}` : 'Start'}</b><br>Total contributions: ${cash(v[0])}<br>Estimated dividends: ${cash(dividend)}<br>Projected balance: ${cash(total)}`;
+        tip.style.display = 'block';
+        tip.style.left = Math.max(0, Math.min(r.width - 210, x + 12)) + 'px';
+        tip.style.top = Math.max(0, e.clientY - r.top - 55) + 'px';
+    };
+    c.onmouseleave = () => $('chartTip').style.display = 'none';
+}
+// Keep each number field and slider in sync, then refresh the estimate.
+for (const [a, b] of [['initial', 'ir'], ['monthly', 'mr'], ['rate', 'rr']]) {
+    $(a).oninput = () => {
+        let v = +$(a).value;
+        if (a === 'initial')
+            $(b).value = Math.min(200000, Math.max(5000, Math.round(v / 5000) * 5000));
+        else if (a === 'monthly')
+            $(b).value = Math.min(30000, Math.max(0, Math.round(v / 500) * 500));
+        else
+            $(b).value = v;
+        go();
+    };
+    $(b).oninput = () => {
+        let v = +$(b).value;
+        if (a === 'initial')
+            v = Math.round(v / 500) * 500;
+        $(b).value = v;
+        $(a).value = v;
+        go();
+    };
+}
+document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => {
+    mode = b.dataset.mode;
+    document.querySelectorAll('[data-mode]').forEach(x => x.classList.toggle('active', x === b));
+    $('freqbox').classList.toggle('hidden', mode !== 'ladder');
+    go();
+});
+$('freq').oninput = go;
+$('start').oninput = () => {
+    if (!endMonthEdited && !Number.isNaN(date().getTime()))
+        $('endMonth').value = defaultEnd(date());
+    go();
+};
+$('endMonth').oninput = () => {
+    endMonthEdited = true;
+    go();
+};
+go();
+  </script>
+</body>
+
+</html>

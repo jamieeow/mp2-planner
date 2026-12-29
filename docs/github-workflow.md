@@ -1,5 +1,7 @@
 # Work on Mac and PC
 
+The local project folder is still where you and your editor work. Git tracks changes in that folder. GitHub stores the shared commits so another computer can pull them. Each computer has its own local copy.
+
 The project is stored in the private [mp2-planner repository](https://github.com/jamieeow/mp2-planner). Sign in to the same GitHub account on both computers.
 
 ## First time on Windows
@@ -31,3 +33,5 @@ Keep `code.js` and the Figma-generated `manifest.json` together. The supplied bu
 ## Publishing
 
 Pushing to GitHub does not automatically update the existing Netlify site unless you separately connect the repository to that site. For the current manual deployment workflow, deploy the updated app to the existing Netlify site. Keep test scripts and the Figma plugin out of the public site deployment.
+
+For manual deploys, put the updated `index.html` at the root of a deployment folder and upload that folder to the existing site’s deploy area. Keep working in the project folder and copy the current file for deployment. You can later connect the same Netlify site to GitHub if you prefer automatic deployment.

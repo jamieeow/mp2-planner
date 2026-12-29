@@ -23,6 +23,7 @@ Then visit `http://127.0.0.1:8000`. Press Control + C to stop the server. The si
 | [test.md](test.md) | Manual regression checklist and test run records |
 | [scripts/run-tests.mjs](scripts/run-tests.mjs) | Automated browser regression runner |
 | [docs/project-session-history.md](docs/project-session-history.md) | Chronological decisions, fixes, and lessons |
+| [docs/user-activity-log.md](docs/user-activity-log.md) | Your reported work, questions, directions, and decisions |
 | [docs/github-workflow.md](docs/github-workflow.md) | Set up a PC and sync work between computers |
 | [docs/figma-plugin/README.md](docs/figma-plugin/README.md) | Figma builder setup, maintenance, and troubleshooting |
 | [outputs/MP2 Screen Builder](outputs/MP2%20Screen%20Builder) | Active Figma-created development plugin |
