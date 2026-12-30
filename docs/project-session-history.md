@@ -115,3 +115,28 @@ This is a chronological record of the work and decisions in the conversation. Th
 - The user activity log now separately records user-reported actions, questions, and decisions. The project history continues to record implementation and lessons.
 - Netlify’s manual deployment workflow remains available. Automatic deployment requires connecting the existing Netlify site to GitHub.
 - The user paused coding to work on Figma mockups. Apply any future design changes to the app when work resumes.
+
+## 14. Ladder duration and reports — 2026-12-30
+
+- Changed [the local calculator](../index.html) to separate openings, payments and final maturity. Old saved cutoffs determine both account count and last payment without rewriting storage.
+- Verified the December 29, 2026 samples in isolated Chrome. Equal ₱345,000 deposits produced ₱422,680 at 60 months and ₱438,082 across maturities through month 90. The ladder timeline includes month zero and 90 subsequent months.
+- Tested target and count settings, custom cutoff validation, extended funding, legacy saves, reload and a 375 px comparison view. Generated the expanded report with Chrome print emulation.
+- Left deployment and live-site storage untouched. PDF export uses the browser print dialog.
+
+## 15. Calendar chart and simpler setup — 2026-12-30
+
+- Replaced grouped account years with monthly calendar data and anniversary credits. Matured proceeds remain in the combined value without reinvestment.
+- Separated report cards and collapsed optional controls. Chose a ₱5,000 sample monthly budget for untouched ladders with two accounts a year apart.
+- Verified the ₱438,082 chart endpoint, rate reset, default ladder, saved scenarios, print generation and mobile comparison width in isolated Chrome.
+
+## 16. Saved reports and final browser checks — 2026-12-30
+
+- Replaced the earlier sample defaults with Jamie’s ₱10,000 initial deposit, ₱2,000 monthly contribution and 30-month interval. Added ladder tabs, contribution radios and expandable saved plan details.
+- Matched the 14 px section gap above Projected balance in saved reports. Measured both plan types in isolated Chrome at 375, 768 and 1280 px with no horizontal page overflow.
+- Verified cutoff validation, saved-plan reload and deletion, both original sample totals and all 91 ladder timeline entries. Checked the six-page Chrome print output for final maturity, completion and dividend periods. No deployment.
+
+## 4. Figma visual history — 2026-12-30
+
+- Preserved the pre-layout backup as V2.0 and the finished build as V2.1 in the [visual archive](../visual-history/README.md). Added a separate local Figma plugin.
+- Verified 21 desktop and 12 mobile assets in Chrome. Checked both output modes and repeated appends with a simulated API. Figma import and layer fidelity remain unverified.
+- Added project setup, selected-frame snapshots and a starter library to the [local plugin](../visual-history/plugin/manifest.json). Verified repeat setup, copy isolation and name conflicts with a simulated API and action controls in Chrome. No live Figma file was changed.

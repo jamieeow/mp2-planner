@@ -42,3 +42,18 @@ Add a dated entry when a session has a meaningful user action or decision. Recor
 - Opened the Add Local Repository dialog for the original Codex folder and asked whether GitHub Desktop was necessary or would create extra maintenance.
 - Accepted the explanation that the existing local folder already has Git configured and GitHub Desktop is optional.
 - Paused the coding session to work on the Figma mockups. No deletion of the duplicate clone was confirmed.
+
+## 2026-12-30 — Ladder duration and comparisons
+
+- Reported that the November 2031 cutoff obscured final maturity in June 2034 when comparing equal contributions.
+- Chose account count or a maturity target with independent payment timing. Approved extending default payments to fund the last opening and validating custom cutoffs.
+- Requested four common metrics with duration in the dates card, three ladder metrics, maturity details, yearly sections and PDF export.
+- Requested fewer visible decisions, clearer contribution guidance, a labeled preview, matching report headers and a more readable chart.
+- Set defaults to ₱10,000 initially, ₱2,000 monthly and openings every 2.5 years. Requested tabs for ladder planning and radio buttons for payment duration.
+- Requested compact saved cards, a green outlined projection, yellow warnings and consistent spacing before the saved report chart.
+
+## 2026-12-30 — Visual history
+
+- Requested a reusable Figma plugin to preserve design iterations, including recoverable earlier work.
+- Chose separate snapshots for feature changes and UI/UX feedback. Confirmed the build session had wrapped up.
+- Approved an eight-page Figma setup with separate working and historical pages plus reusable components and styles.
